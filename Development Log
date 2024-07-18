@@ -1,3 +1,145 @@
+
+
+### Development Log - 2024-07-18, 8:32 AM PST
+
+**Authors: Odin Nash, Ada (AI Assistant)**
+
+#### Objective:
+Set up and configure a VNC server on an Arch Linux environment running through Termux on a Samsung S7 FE tablet, ensuring proper display and touchscreen functionality.
+
+---
+
+#### Initial Setup and Configuration
+
+**Steps Taken:**
+
+1. **Environment Setup:**
+    - Logged into the Arch Linux environment using Proot-Distro in Termux:
+      ```sh
+      proot-distro login archlinux
+      ```
+
+2. **Starting VNC Server with Openbox:**
+    - Attempted to start the VNC server using the following command:
+      ```sh
+      vncserver :1 -geometry 2560x1600 -SecurityTypes None
+      ```
+
+3. **Initial Issues:**
+    - Encountered issues with the VNC server not starting correctly, missing `.Xauthority` file, and no screens found error.
+
+---
+
+#### Resolving Display and Input Issues
+
+**Steps Taken:**
+
+1. **Create `.Xauthority` File:**
+    - Verified the absence of `.Xauthority` file and attempted to create it using `xauth`.
+
+2. **Install Necessary Packages:**
+    - Installed `xorg-server` to ensure the Xorg server is available:
+      ```sh
+      pacman -S xorg-server
+      ```
+
+3. **Xorg Configuration:**
+    - Created an Xorg configuration file to handle the display settings:
+      ```sh
+      nano /etc/X11/xorg.conf.d/10-monitor.conf
+      ```
+    - Added configuration for a high-resolution display using the VESA driver.
+
+4. **Starting X Server with VNC:**
+    - Used a specific command to start X server with VNC and Openbox:
+      ```sh
+      xinit /etc/X11/tigervnc/Xsession /usr/bin/openbox-session -- /usr/bin/Xvnc :1 -depth 24 -geometry 2560x1600 -SecurityTypes None -core -verbose
+      ```
+
+5. **Touchscreen Configuration:**
+    - Installed `evdev` driver to handle touchscreen input:
+      ```sh
+      pacman -S xf86-input-evdev
+      ```
+    - Configured the touchscreen input in Xorg:
+      ```sh
+      nano /etc/X11/xorg.conf.d/30-touchscreen.conf
+      ```
+
+---
+
+#### Troubleshooting and Debugging
+
+**Steps Taken:**
+
+1. **Review VNC and Xorg Logs:**
+    - Examined log files to identify errors and warnings:
+      ```sh
+      cat /var/log/Xorg.0.log
+      cat ~/.vnc/localhost:1.log
+      ```
+
+2. **Adjust VNC Server Command:**
+    - Added logging to capture detailed output and identify issues:
+      ```sh
+      xinit /etc/X11/tigervnc/Xsession /usr/bin/openbox-session -- /usr/bin/Xvnc :1 -depth 24 -geometry 2560x1600 -SecurityTypes None -core -verbose 2>&1 | tee ~/xinit.log
+      ```
+
+---
+
+#### Personal Notes and Reflections
+
+**Frustrations and Challenges:**
+
+- Difficulty in ensuring the VNC server starts with proper display settings.
+- Issues with touchscreen input not functioning correctly.
+- Complexity in configuring Xorg settings on a non-standard environment like Termux.
+
+**Improvements and Suggestions:**
+
+- Detailed documentation for setting up VNC in non-standard environments.
+- Clearer error messages and logs to help diagnose issues faster.
+- Better support for high-resolution displays and touchscreen inputs.
+
+**Conclusion:**
+Despite the challenges, significant progress was made in setting up the VNC server and configuring the display and input settings. Future efforts will focus on fine-tuning the touchscreen input and resolving any remaining display issues.
+
+---
+
+#### Commands Summary
+
+1. **Login to Arch Linux Environment:**
+    ```sh
+    proot-distro login archlinux
+    ```
+
+2. **Install Xorg Server:**
+    ```sh
+    pacman -S xorg-server
+    ```
+
+3. **Install evdev Driver:**
+    ```sh
+    pacman -S xf86-input-evdev
+    ```
+
+4. **Xorg Configuration:**
+    ```sh
+    nano /etc/X11/xorg.conf.d/10-monitor.conf
+    ```
+
+5. **Touchscreen Configuration:**
+    ```sh
+    nano /etc/X11/xorg.conf.d/30-touchscreen.conf
+    ```
+
+6. **Start VNC Server with Logging:**
+    ```sh
+    xinit /etc/X11/tigervnc/Xsession /usr/bin/openbox-session -- /usr/bin/Xvnc :1 -depth 24 -geometry 2560x1600 -SecurityTypes None -core -verbose 2>&1 | tee ~/xinit.log
+    ```
+
+This log aims to provide a comprehensive overview of the steps taken, the complexities encountered, and the methodical resolution of VNC and Xorg configuration issues. If further details are required or additional issues emerge, adjustments will be made to this log accordingly.
+
 # Development Log
 
 
