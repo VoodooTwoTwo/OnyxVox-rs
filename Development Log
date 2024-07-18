@@ -1,0 +1,21 @@
+# Development Log
+
+
+## Log Entries
+
+### 2024-07-17 22:42 (ISO 8601 Format)
+**Developers:** Odin Nash, Ada (AI Assistant)
+
+**Summary:**
+- Installed Termux on Samsung S7 FE.
+- Faced issues with Google Cloud SDK installation.
+- Uninstalled and reinstalled Termux.
+- Used Proot to install Arch Linux successfully.
+- Compared previous installation time (6 hours) to current (6 minutes).
+
+### 2024-07-17 22:52
+**Developers:** Odin Nash, Ada (AI Assistant)
+
+**Summary:**
+- Created GitHub repository named `Arch Linux on Samsung S7 FE`.
+- Added a README file with project description.
