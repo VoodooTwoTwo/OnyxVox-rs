@@ -1,3 +1,181 @@
+
+
+### Development Log: Building a TigerVNC Container with Podman
+
+**Date:** 2024-07-21  
+**Time:** 02:42 AM (ISO 8601: 2024-07-21T02:42:00Z)
+
+---
+
+#### Objective
+Build a TigerVNC container using Podman on a Spot VM (eStandard 16) in Google Cloud. Ensure the container runs without issues, particularly handling the timezone configuration prompt.
+
+---
+
+#### Steps and Commands
+
+**1. Start the VM:**
+```sh
+gcloud compute instances start rust-nlu-vm --zone=us-west1-c
+```
+
+**2. SSH into the VM:**
+```sh
+gcloud compute ssh voodootwotwo@rust-nlu-vm --zone=us-west1-c
+```
+
+**3. Install Podman:**
+```sh
+sudo apt-get update
+sudo apt-get install -y podman
+```
+
+**4. Create necessary directories:**
+```sh
+mkdir ~/tiger-vnc-container
+cd ~/tiger-vnc-container
+```
+
+**5. Create `supervisord.conf`:**
+```sh
+nano supervisord.conf
+```
+Contents:
+```ini
+[supervisord]
+nodaemon=true
+
+[program:vncserver]
+command=/usr/bin/vncserver :1 -geometry 2560x1600 -depth 24
+autorestart=true
+
+[program:novnc]
+command=/usr/bin/websockify --web=/usr/share/novnc/ 6080 localhost:5901
+autorestart=true
+```
+
+**6. Create `Dockerfile`:**
+```sh
+nano Dockerfile
+```
+Contents:
+```Dockerfile
+FROM ubuntu:20.04
+
+# Install necessary packages
+RUN apt-get update && apt-get install -y \
+    xfce4 \
+    xfce4-goodies \
+    xorg \
+    dbus-x11 \
+    x11-xserver-utils \
+    tigervnc-standalone-server \
+    novnc \
+    websockify \
+    supervisor \
+    && apt-get clean
+
+# Set environment variables
+ENV USER=root
+ENV DISPLAY=:1
+ENV VNC_COL_DEPTH=24
+ENV VNC_RESOLUTION=2560x1600
+ENV VNC_PW=""
+
+# Create a VNC startup script
+RUN mkdir -p ~/.vnc
+RUN echo '#!/bin/bash\n\
+xrdb $HOME/.Xresources\n\
+startxfce4 &' > ~/.vnc/xstartup
+RUN chmod +x ~/.vnc/xstartup
+
+# Expose ports for VNC and noVNC
+EXPOSE 5901
+EXPOSE 6080
+
+# Add a startup script for Supervisor
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+CMD ["/usr/bin/supervisord"]
+```
+
+**7. Build the Docker image with full logging:**
+```sh
+podman build -t tigervnc-container . |& tee ~/tiger-vnc-container/build_full.log
+```
+
+---
+
+#### Issues Encountered
+
+**Issue 1: Timezone Configuration Freezing**
+- During the build process, the `tzdata` package prompted for timezone configuration and froze.
+
+**Steps Taken to Resolve:**
+1. **Check for and remove lock files:**
+    ```sh
+    sudo rm -f /var/lib/apt/lists/lock
+    sudo rm -f /var/cache/apt/archives/lock
+    sudo rm -f /var/lib/dpkg/lock*
+    sudo rm -f /var/lib/dpkg/lock-frontend
+    ```
+
+2. **Reconfigure any broken packages:**
+    ```sh
+    sudo dpkg --configure -a
+    sudo apt-get install -f
+    ```
+
+3. **Rebuild the Docker image with non-interactive mode:**
+    ```sh
+    sudo DEBIAN_FRONTEND=noninteractive podman build -t tigervnc-container . |& tee ~/tiger-vnc-container/build_full.log
+    ```
+
+4. **Monitor the build process:**
+    - Ensure it progresses through each step and processes triggers successfully.
+
+**Result:**
+- Successfully built the container with the following message:
+    ```
+    COMMIT tigervnc-container
+    --> 206d7d94ee6
+    Successfully tagged localhost/tigervnc-container:latest
+    ```
+
+---
+
+#### Verification
+
+**1. Create a Pod for Testing:**
+```sh
+podman pod create --name vnc-test-pod -p 5901:5901 -p 6080:6080
+```
+
+**2. Run the Container in the Pod:**
+```sh
+podman run -d --pod vnc-test-pod --name vnc-test-container tigervnc-container
+```
+
+**3. Verify the Container is Running:**
+```sh
+podman ps
+```
+
+**4. Access the VNC and noVNC:**
+- VNC: `localhost:5901`
+- noVNC: `http://localhost:6080`
+
+---
+
+#### Conclusion
+
+The TigerVNC container was successfully built and tested. The key challenges were related to timezone configuration during the build process, which were resolved by setting the `DEBIAN_FRONTEND` to noninteractive mode.
+
+---
+
+This log should help anyone who encounters similar issues while building a TigerVNC container with Podman.
+
+
 ### Development Log - 2024-07-20T21:07:00Z (ISO 2024)
 
 **Authors: Odin Nash, Ada (AI Assistant)**
