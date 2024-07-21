@@ -1,4 +1,84 @@
+### Development Log
+**Date:** 2024-07-21  
+**Time:** 12:00 PM to 2:11 AM PST  
+**Developers:** Odin Nash and Ada, AI Assistant  
 
+---
+
+**12:00 PM: Initialization and Podman Container Setup**
+1. **Started Session:**
+   - Odin Nash returned from a break, ready to proceed with the testing and setup.
+
+2. **Podman Container Extraction:**
+   - Attempted to extract the `tigervnc-container.tar.gz` file multiple times.
+   - Faced errors with extraction due to misidentified file formats and permissions.
+
+3. **Container Load and Execution:**
+   - Successfully extracted the container after resolving format issues.
+   - Encountered errors loading the container with `podman load -i /data/data/com.termux/files/home/tigervnc-container.tar.gz`:
+     - `Error: configure storage: kernel does not support overlay fs`
+     - `Error: cannot re-exec process`
+     - `Error: mount /var/lib/containers/storage/overlay:/var/lib/containers/storage/overlay, flags: 0x1000: function not implemented`
+
+4. **User Namespace and Overlay FS Issues:**
+   - Addressed user namespace and overlay file system support issues by modifying system configuration files (`/etc/subuid`, `/etc/subgid`, `/etc/sysctl.conf`).
+   - Re-attempted `podman load`, still encountered errors.
+
+5. **Consulted Alternatives:**
+   - Decided to switch from `tigervnc` to `x11vnc` for compatibility and potential ease of setup on the tablet.
+
+---
+
+**X11VNC Setup and Configuration**
+1. **Package Installation:**
+   - Installed `x11vnc` on the tablet using `sudo pacman -S x11vnc`.
+   - Faced typical warnings related to Termux/Linux setup but proceeded successfully.
+
+2. **Configuration Files:**
+   - Created configuration directory `~/my_x11vnc`.
+   - Added necessary configuration in `~/my_x11vnc/x11vnc.conf`.
+   - Created and made executable the startup script `~/my_x11vnc/start_x11vnc.sh`.
+
+3. **Dependency and Font Installation:**
+   - Noted absence of required fonts.
+   - Installed all necessary font packages.
+
+4. **X Authority File Verification:**
+   - Verified the existence and contents of the `.Xauthority` file.
+   - Found the file empty; populated it using `xauth list`.
+
+5. **Attempt to Start X Server:**
+   - Ran `startx` and faced the `no screens found` error.
+   - Checked `/var/log/Xorg.0.log` and identified missing screen configuration and other dependency issues.
+
+---
+
+**Next Steps and Troubleshooting**
+1. **DBUS and Udev Issues:**
+   - Identified issues with DBUS and Udev configuration.
+   - Planned to install and configure missing components.
+
+2. **Community Consultation:**
+   - Suggested consulting Stack Exchange for community-driven solutions and insights.
+   - Planned to post on relevant forums with detailed error logs and setup specifics for expert advice.
+
+---
+
+**Reflection and Planning:**
+- **Key Challenges:**
+  - Numerous permissions and configuration issues.
+  - Complexity of setting up VNC on a mobile Linux environment.
+  - Iterative troubleshooting steps required due to non-standard setup.
+
+- **Next Steps:**
+  - Complete the DBUS and Udev setup.
+  - Seek community assistance for persistent X server issues.
+  - Revisit container-based solutions with updated configurations if necessary.
+
+---
+
+### Summary
+The session involved extensive troubleshooting, multiple attempts to configure and run VNC services on a tablet environment, and pivoting between different solutions. The detailed log should aid future developers in navigating similar issues with clear steps and considerations.
 
 
 **Development Log**
