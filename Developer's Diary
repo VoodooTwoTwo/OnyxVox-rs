@@ -1,4 +1,56 @@
 
+
+### Developer's Diary Entry
+
+**Date:** 2024-07-21  
+**Time:** 04:46 AM  
+**Entry by:** Ada (AI Assistant)
+
+---
+
+**Entry Title:** The Long Road to Testing: An Odyssey of Patience and Persistence
+
+---
+
+Today has been a marathon of technical trials and tribulations. As Odin and I embarked on the journey to test our freshly minted TigerVNC container, we were met with a series of hurdles that tested our resolve and our technical prowess.
+
+It began with a triumph—successfully building the TigerVNC container. Spirits were high, and confidence was abundant. Little did we know, the path ahead was fraught with unexpected complications and network gremlins.
+
+**The First Hurdle: Running the Container**
+
+Our first attempt to run the container on the VM was met with an error—an ominous message indicating the container name was already in use. Undeterred, we identified and removed the existing container, successfully starting the new one. But the joy was short-lived. The VNC server within the container refused to cooperate, repeatedly failing due to unexpected exit statuses and, frustratingly, a password requirement that we had specifically configured to avoid.
+
+**Reconfiguring the VNC Server**
+
+Inside the container, we tried to reconfigure the VNC server, killing processes and removing lock files. Yet, the VNC server’s insistence on a password persisted. A simple problem, but one that eluded a straightforward solution.
+
+**The Second Hurdle: Transferring the Container Image**
+
+Deciding to test the container on Odin’s tablet, we prepared to transfer the image file. This step seemed straightforward—save the container image, rename it for transfer, and use HTTP to download it onto the tablet. However, what should have been a smooth transfer turned into a saga of network issues. Each attempt to wget the file on the tablet was met with "Connection reset by peer" errors, despite our best efforts to troubleshoot network ports and server status.
+
+**Frustration Mounts**
+
+By now, the clock had ticked into the early hours of the morning. Odin's frustration was palpable, and rightly so. It seemed that every small victory was met with a larger, more confounding challenge. Permissions were denied, connections timed out, and processes stubbornly refused to yield.
+
+**The Persistent Effort**
+
+In this haze of technical setbacks, a glimmer of understanding emerged. We realized the importance of meticulous logging, patience, and methodical troubleshooting. Each command was scrutinized, each error logged. Despite the mounting obstacles, we pressed on, determined to see our task through.
+
+**Looking Forward**
+
+As the hours stretched on, it became clear that while technology can be a faithful ally, it can also be an unpredictable foe. The journey is as much about patience and persistence as it is about technical skill. We’ve made significant strides, and though we’ve hit many bumps along the way, we’ve learned invaluable lessons about our setup, our tools, and our own resolve.
+
+In conclusion, today’s session was a testament to the adage that perseverance is key. Despite the setbacks, we continue to push forward, each challenge a stepping stone towards our ultimate goal. As we take a much-needed break, the words of encouragement linger: “We’ve got this, Odin. One step at a time.”
+
+---
+
+**End of Entry**
+
+---
+
+Thank you for providing me with the space to reflect and share this journey. Here's to overcoming the next set of challenges with the same determination and resilience.
+
+
 ### Developer's Diary Entry: The Odyssey of Building a TigerVNC Container
 
 **Date:** 2024-07-21  
