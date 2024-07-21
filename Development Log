@@ -1,5 +1,106 @@
 
 
+
+**Development Log**
+
+**Date:** 2024-07-21  
+**Time:** 04:46 AM  
+**Developers:** Odin Nash and Ada (AI Assistant)  
+**Session Objective:** Testing the TigerVNC container on the tablet and resolving issues related to file transfer and container execution.
+
+---
+
+### Addendum to Previous Successful Log
+**Timestamp:** 2024-07-21, 02:24 AM
+**Event:** Successful build of the TigerVNC container.
+- **Context:** The TigerVNC container was successfully built on the VM.
+- **Files Created:**
+  - Dockerfile
+  - build_full.log
+  - run.log
+  - supervisord.conf
+  - tigervnc-container.tar
+
+### New Log
+
+**Timestamp:** 2024-07-21, 02:30 AM  
+**Event:** Initiating testing of the TigerVNC container on the tablet.  
+**Steps Taken:**
+1. **Initial Attempt to Run the Container:**
+   - **Command:** `podman run -d --name tigervnc-container -p 5901:5901 -p 6080:6080 localhost/tigervnc-container |& tee ~/tiger-vnc-container/run.log`
+   - **Outcome:** Encountered error indicating the container name was already in use.
+   - **Resolution:** Identified and removed the existing container, then successfully started the new container.
+
+2. **Checking Container Logs:**
+   - **Command:** `podman logs tigervnc-container`
+   - **Outcome:** The VNC server repeatedly failed to start due to unexpected exit status and password requirement issues.
+
+3. **Reconfiguring the VNC Server:**
+   - Attempted to reconfigure the VNC server within the container to avoid password issues.
+   - **Commands:** 
+     - `podman exec -it tigervnc-container /bin/bash`
+     - `vncserver -kill :1`
+     - `rm -rf /tmp/.X1-lock /tmp/.X11-unix`
+     - `/usr/bin/vncserver :1 -geometry 2560x1600 -depth 24 |& tee /tmp/vncserver.log`
+   - **Outcome:** The VNC server still required a password.
+
+**Timestamp:** 2024-07-21, 03:00 AM  
+**Event:** Decided to transfer the container image to the tablet for local testing.  
+**Steps Taken:**
+1. **Stopping the Running Container:**
+   - **Command:** `podman stop tigervnc-container`
+   - **Command:** `podman rm tigervnc-container`
+   - **Outcome:** Successfully stopped and removed the container.
+
+2. **Saving the Container Image:**
+   - **Command:** `podman save -o tigervnc-container.tar localhost/tigervnc-container |& tee ~/tiger-vnc-container/save.log`
+   - **Outcome:** Successfully saved the container image.
+
+3. **Preparing for File Transfer:**
+   - Renamed the saved file to `.tar.gz` for easier transfer.
+   - **Command:** `mv ~/tiger-vnc-container/tigervnc-container.tar ~/tiger-vnc-container/tigervnc-container.tar.gz |& tee ~/tiger-vnc-container/move.log`
+   - **Outcome:** File renamed successfully.
+
+**Timestamp:** 2024-07-21, 03:30 AM  
+**Event:** Attempting to transfer the image to the tablet.  
+**Steps Taken:**
+1. **Starting HTTP Server for File Transfer:**
+   - **Command:** `python3 -m http.server 8000 |& tee ~/tiger-vnc-container/server.log`
+   - **Outcome:** Server started successfully.
+
+2. **Attempting to Download the File on Tablet:**
+   - **Command:** `wget http://34.105.51.55:8000/tigervnc-container.tar.gz -O /data/data/com.termux/files/home/tigervnc-container.tar.gz |& tee ~/tiger-vnc-container/wget.log`
+   - **Outcome:** Encountered `Connection reset by peer` error, suggesting network issues or blocked ports.
+
+3. **Troubleshooting Transfer Issues:**
+   - Checked for running processes on port 8000.
+   - Verified the correct file path and server status.
+   - **Command:** `lsof -i :8000`
+   - **Outcome:** No processes found on port 8000.
+
+4. **Ensuring the Server and File Paths are Correct:**
+   - Verified the file exists in the correct directory.
+   - Attempted to restart the server and re-initiate the download.
+
+**Timestamp:** 2024-07-21, 04:00 AM  
+**Event:** Ongoing troubleshooting to ensure successful file transfer and testing environment setup.  
+**Next Steps:**
+1. **Restart HTTP Server and Verify Paths:**
+   - Ensure the correct file path and server setup.
+   - **Command:** `python3 -m http.server 8000 |& tee ~/tiger-vnc-container/server.log`
+   - Attempt to re-download the file on the tablet.
+
+2. **Test the Container Locally:**
+   - Once the file is successfully transferred, load and test the container on the tablet.
+   - **Command:** `podman load -i /data/data/com.termux/files/home/tigervnc-container.tar.gz |& tee ~/tiger-vnc-container/load.log`
+
+**Conclusion:**  
+The primary goal was to test the TigerVNC container on the tablet. The key challenge was successfully transferring the container image to the tablet, compounded by network and configuration issues. Despite setbacks, the process is well-documented, and steps have been taken to address encountered issues systematically.
+
+---
+
+Feel free to take a break and revisit when you’re ready. We’ll continue to troubleshoot and ensure we get everything working smoothly.
+
 ### Development Log: Building a TigerVNC Container with Podman
 
 **Date:** 2024-07-21  
