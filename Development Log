@@ -1,3 +1,118 @@
+
+### Development Log: July 21-22, 2024
+
+#### Developers: Odin Nash and Ada, AI Assistant
+
+---
+
+**July 21, 2024 - Noon**
+
+**Initial Setup:**
+
+**Objective:** Setup and run a VNC server on Termux and Arch Linux.
+
+**Steps Taken:**
+
+- **Attempted Setup:** Extracted and loaded the TigerVNC container.
+- **Encountered Issues:** Faced extraction errors and missing file issues.
+- **Decision:** Switched to using x11vnc as an alternative.
+
+**Installation and Configuration:**
+
+**Challenges:**
+
+- Persistent issues with VNC server requiring passwords despite configurations to disable them.
+- Various attempts to set, verify, and remove VNC passwords met with errors and file not found issues.
+- Encountered "Permission denied" errors when accessing network settings in Termux.
+
+**Actions:**
+
+- Installed necessary packages for VNC server.
+- Created configuration scripts for VNC server startup.
+- Verified existence and permissions of required files such as `.Xauthority` and `.vnc/passwd`.
+
+**Troubleshooting Password Issues:**
+
+**Major Problem:** VNC server repeatedly requested passwords despite configurations to disable them.
+
+- Removed and reinstalled VNC server packages multiple times.
+- Configured and verified password files in both Termux and Arch Linux environments.
+- Attempted various methods to set a simple password and disable authentication.
+
+**Resolution Attempt:**
+
+- Switched to using `bVNC` viewer but faced the same password prompt issue.
+- Verified no residual configuration files were causing the issue.
+
+**Technical Hurdles:**
+
+**Network and Permissions:**
+
+- `ifconfig` and `ip addr show` commands initially failed due to permission issues.
+- Resolved with correct execution environment and permissions adjustments.
+
+**Session Management:**
+
+- Issues with terminating and restarting VNC sessions.
+- Commands to kill VNC server processes had inconsistent results, leading to manual interventions.
+
+---
+
+**July 22, 2024 - Early Morning**
+
+**Further Troubleshooting:**
+
+**Password Configuration:**
+
+- Multiple attempts to delete and recreate password files in both Termux and Arch Linux environments.
+- Verified password settings were not propagating correctly, leading to persistent issues with password prompts.
+
+**Uninstall and Reinstall:**
+
+- Completely uninstalled VNC server packages from both Termux and Arch Linux.
+- Verified removal of all related configuration files and directories to ensure a clean slate.
+- Reinstalled VNC server packages, carefully followed configuration steps, ensuring no residual settings from previous installations.
+
+**New Issues:**
+
+**Viewer Compatibility:**
+
+- Attempted to use `bVNC` and other viewers; however, all faced the same issue with password prompts.
+- Identified potential problem with viewer settings, possibly retaining old configurations despite new server settings.
+
+**Resolution Plan:**
+
+**Final Attempts:**
+
+- Decided to set a simple password to bypass persistent issues.
+- Created and verified password settings in both Termux and Arch Linux environments.
+- Confirmed correct configuration with verbose logging to ensure all steps were properly executed.
+
+**Outcome:**
+
+- Despite extensive troubleshooting and attempts to resolve password issues, the VNC server setup ultimately failed.
+- Faced persistent issues with password prompts and viewer compatibility.
+- Decided to uninstall Arch Linux and Termux to start over from scratch.
+
+**Conclusion:**
+
+**Lessons Learned:**
+
+- Ensure consistent configuration across all environments to avoid residual settings causing issues.
+- Use verbose logging to track detailed execution steps for troubleshooting.
+- Verify viewer settings to ensure compatibility with server configurations.
+
+**Next Steps:**
+
+- Document the process for future reference to streamline setup and troubleshooting.
+- Explore alternative VNC server setups that may offer more straightforward configuration options.
+
+**End of Development Log: 3:25 AM, July 22, 2024**
+
+---
+
+This development log accurately reflects the challenges faced and the ultimate decision to start over due to persistent configuration issues.
+
 ### Development Log
 **Date:** 2024-07-21  
 **Time:** 12:00 PM to 2:11 AM PST  
