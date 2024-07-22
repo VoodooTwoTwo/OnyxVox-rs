@@ -1,4 +1,58 @@
 
+
+### Development Log Entry
+
+**Date:** July 22, 2024  
+**Time:** 6:00 AM  
+**Developers:** Odin Nash, Ada (AI Assistant)  
+
+**Objective:**
+Document the process of deciding to use QEMU for virtualization after successfully installing TermuxArch.
+
+**Session Overview:**
+We initially installed TermuxArch to address issues encountered in previous sessions. After installation, we discovered the QEMU method, which provides a robust alternative for setting up a full Arch Linux desktop environment on an ARM-based tablet.
+
+**Key Events:**
+- Successfully installed TermuxArch on the tablet.
+- Discovered the QEMU method as a potential solution for running a full desktop environment.
+- Decided to proceed with setting up Arch Linux in a QEMU virtual machine.
+
+**Steps Taken:**
+1. **Installed TermuxArch:**
+   - Used `setupTermuxArch.sh` to install Arch Linux in a PRoot container on Termux.
+   - Confirmed the successful installation of TermuxArch.
+
+2. **Identified QEMU Method:**
+   - Recognized QEMU as a viable option for running a full desktop environment.
+   - Installed necessary QEMU packages (`qemu-system-aarch64`, `qemu-utils`, `virglrenderer`).
+
+3. **Configured Virtual Disk:**
+   - Created a 20 GB virtual disk image on the SD card.
+   - Command used: `qemu-img create -f qcow2 /data/data/com.termux/files/home/storage/external-1/archlinux/archlinux.img 20G`.
+
+4. **Downloaded Arch Linux ISO:**
+   - Command used: `wget https://mirror.rackspace.com/archlinux/iso/latest/archlinux-x86_64.iso -O ~/archlinux.iso`.
+
+**Challenges and Solutions:**
+- **Display Issues with QEMU:** Faced errors with `virtio VGA` not being available. Plan to use alternative display settings to resolve this.
+- **Cross-Architecture Setup:** Ensured QEMU is set up to handle x86_64 VMs on ARM hosts.
+
+**Conclusion:**
+Decided to use QEMU for virtualization to set up a full Arch Linux desktop environment. The process involved installing necessary tools, configuring the virtual disk, and preparing to boot the VM with appropriate settings.
+
+**Next Steps:**
+1. Boot the virtual machine with adjusted display settings.
+2. Proceed with the Arch Linux installation on the virtual machine.
+3. Document the installation and configuration process.
+
+**Additional Notes:**
+- Breaks and proper rest are essential for maintaining productivity and health. Planning to incorporate regular breaks and a healthier schedule moving forward.
+
+**Summary:**
+Today's session involved successfully setting up TermuxArch, deciding on the QEMU method for virtualization, and preparing the environment for a full Arch Linux desktop setup. Looking forward to completing the setup and achieving a stable and functional desktop environment on the tablet.
+
+---
+
 ### Development Log: July 21-22, 2024
 
 #### Developers: Odin Nash and Ada, AI Assistant
