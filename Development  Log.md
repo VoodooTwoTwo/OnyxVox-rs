@@ -1,4 +1,86 @@
 
+### Development Log Entry: Reinstalling Termux and Setting Up TermuxArch
+
+**Date:** [Current Date]
+
+**Objective:** To perform a clean reinstall of Termux and set up TermuxArch in custom directories due to multiple issues with previous installations.
+
+#### Step-by-Step Process:
+
+1. **Backup Important Data:**
+   - Before proceeding, we ensured that any important data within Termux was backed up to avoid data loss.
+
+2. **Uninstall Termux:**
+   - Termux was uninstalled via the device settings to remove all Termux-related files and directories.
+
+3. **Reinstall Termux:**
+   - Termux was reinstalled from the [Google Play Store](https://play.google.com/store/apps/details?id=com.termux) or [F-Droid](https://f-droid.org/en/packages/com.termux/).
+
+4. **Setup Termux:**
+   - **Update and Upgrade Packages:**
+     ```bash
+     pkg update && pkg upgrade
+     ```
+   - **Install Necessary Packages:**
+     ```bash
+     pkg install proot curl wget git
+     ```
+
+5. **Create Custom Directories:**
+   - Custom directories were created for TermuxArch installation:
+     ```bash
+     mkdir -p ~/custom-termuxarch
+     mkdir -p ~/install
+     ```
+
+6. **Download and Run the Setup Script:**
+   - **Download the Setup Script:**
+     ```bash
+     curl -LO https://raw.githubusercontent.com/SDRausty/TermuxArch/master/setupTermuxArch.sh
+     ```
+   - **Make the Script Executable:**
+     ```bash
+     chmod +x setupTermuxArch.sh
+     ```
+   - **Run the Setup Script with Custom Directory:**
+     ```bash
+     ./setupTermuxArch.sh curl install ~/custom-termuxarch
+     ```
+   - Followed prompts to complete the installation.
+
+#### Observations:
+
+- **Initial Error:** During the initial installation attempt, an error was observed indicating permission issues: `Generated script signal received 126 near or at line number 589 by '"$STARTBIN"'`.
+- **Custom Directory Installation:** The custom directory installation steps were reattempted to ensure files were placed correctly.
+
+#### Decisions Made:
+
+- **Reattempt Installation:** Given the errors observed, we decided to reattempt the installation with the setup script, ensuring all steps were followed accurately.
+- **Full System Update:** As suggested, a full system update will be deferred until the system is stable and all necessary components are verified to be functioning correctly.
+- **Verification and Logging:** After each step, the system will be checked for the expected files and functionality. All processes will be documented in this log to track progress and troubleshoot effectively.
+
+#### Next Steps:
+
+1. **Verify Installation:**
+   - Ensure that TermuxArch is correctly installed and operational.
+   - Check for the presence of necessary files and directories.
+
+2. **System Update (If Necessary):**
+   - Once the environment is verified, proceed with a full system update using:
+     ```bash
+     pacman -Syu
+     ```
+
+3. **Troubleshoot and Log:**
+   - Document any further issues and solutions applied.
+   - Maintain detailed logs of each command executed and its outcome.
+
+---
+
+This structured log will help us keep track of the progress, ensure we can replicate the setup process if needed, and identify any recurring issues more effectively.
+
+
+
 ### Development Log: Successful Custom Installation of TermuxArch
 
 #### **Context and Initial Steps**
