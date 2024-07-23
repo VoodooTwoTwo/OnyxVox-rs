@@ -1,7 +1,45 @@
 
-### Development Log Entry: Reinstalling Termux and Setting Up TermuxArch
 
-**Date:** [Current Date]
+### Development Log
+**Date:** July 22-23,2024
+
+**Participants:** Odin Nash, Ada
+
+**Objective:**
+- Install Arch Linux on Termux using the TermuxArch script.
+
+**Steps Taken:**
+1. **Preparation:**
+   - Installed Termux and set up initial environment.
+   - Updated Termux packages to the latest versions.
+
+2. **Initial Installation Attempt:**
+   - Ran `setupTermuxArch.sh` with the `curl` option.
+   - Encountered multiple errors related to file permissions and missing packages.
+
+3. **Troubleshooting:**
+   - Inspected the `setupTermuxArch.sh` script for potential issues.
+   - Added debugging lines to print variable values and check execution flow.
+   - Encountered issues with the `_PRINTSTARTBIN_USAGE_` function and `STARTBIN` variable.
+
+4. **Reinstallation and Adjustments:**
+   - Reinstalled Termux to ensure a clean environment.
+   - Adjusted script execution permissions and retried the installation.
+   - Encountered the error: `env: ‘bash’: Permission denied` and related permission issues.
+
+5. **Alternative Considerations:**
+   - Discussed potential use of UserLAnd and Linux Deploy as alternative methods.
+   - Decided to revisit full system updates after stabilizing the current setup.
+
+**Next Steps:**
+- Review and possibly use alternative methods like UserLAnd or Linux Deploy.
+- Continue troubleshooting the `setupTermuxArch.sh` script with fresh insights.
+- Consider updating the entire Termux system and dependencies once the environment is stable.
+
+
+## Development Log Entry: Reinstalling Termux and Setting Up TermuxArch
+
+**Date:** July 22, 2024
 
 **Objective:** To perform a clean reinstall of Termux and set up TermuxArch in custom directories due to multiple issues with previous installations.
 
