@@ -1,3 +1,85 @@
+
+### Development Log: Successful Custom Installation of TermuxArch
+
+#### **Context and Initial Steps**
+
+1. **Session Start:**
+   - **Date:** July 22, 2024
+   - **Objective:** To resolve persistent issues with installing and configuring TermuxArch and QEMU on an ARM-based Android tablet. 
+
+2. **Previous Attempts:**
+   - Faced issues with PGP key permissions and read-only directories.
+   - Multiple failed attempts to configure QEMU for ARM-based and x86-based VMs.
+   - Realized the necessity of a custom installation to avoid default directory permissions issues.
+
+#### **Uninstallation of Previous Setup**
+
+3. **Decision to Uninstall:**
+   - Recognized the need to uninstall TermuxArch to clear the existing read-only directory issues and start afresh with a custom directory installation.
+   - **Uninstallation Command Executed:**
+     ```sh
+     ./setupTermuxArch.sh purge
+     ```
+   - **Directory Check:** Verified the removal of TermuxArch directories to ensure a clean slate.
+
+#### **Custom Installation Strategy**
+
+4. **Creating Custom Directories:**
+   - **Command Executed:**
+     ```sh
+     mkdir -p ~/custom-termuxarch
+     ```
+   - **Custom Directory for Packages:**
+     ```sh
+     mkdir -p ~/custom-packages
+     ```
+
+5. **Script Analysis and Adaptation:**
+   - **Script Catted:** Reviewed the `setupTermuxArch.sh` script to understand the installation parameters.
+   - Discovered built-in support for custom installation directories using the command:
+     ```sh
+     bash setupTermuxArch.sh curl install /data/data/com.termux/files/home/custom-termuxarch
+     ```
+
+6. **Downloading and Setting Up TermuxArch:**
+   - **Commands Executed:**
+     ```sh
+     curl -LO https://raw.githubusercontent.com/SDRausty/TermuxArch/master/setupTermuxArch.sh
+     chmod +x setupTermuxArch.sh
+     ```
+
+#### **Reinstalling TermuxArch in Custom Location**
+
+7. **Resolving Dependencies:**
+   - Installed `bsdtar` to handle archive extraction:
+     ```sh
+     pkg install bsdtar
+     ```
+
+8. **Executing Custom Installation:**
+   - **Command Executed:**
+     ```sh
+     bash setupTermuxArch.sh curl install /data/data/com.termux/files/home/custom-termuxarch
+     ```
+
+9. **Successful Installation:**
+   - The installation proceeded without previous errors, indicating a successful custom installation path configuration.
+   - **Outcome:** TermuxArch is now correctly installed in the custom directory, resolving earlier issues with permissions and PGP key management.
+
+#### **Lessons Learned and Next Steps**
+
+10. **Key Takeaways:**
+    - Importance of directory permissions and the role of custom installation paths in resolving conflicts.
+    - Value of detailed script analysis to uncover built-in solutions and parameters.
+
+11. **Next Steps:**
+    - Validate the installation by running basic commands and ensuring all dependencies are met.
+    - Explore and configure additional TermuxArch functionalities as needed, including setting up a desktop environment if required.
+
+#### **Conclusion**
+Through persistence and methodical troubleshooting, we successfully navigated the complexities of installing TermuxArch on an ARM-based Android tablet. This journey underscored the significance of understanding and leveraging custom installation options to overcome default directory constraints, leading to a robust and functional setup.
+
+
 ### Thoughts on Going Back to Termux Linux with VNC Server and Viewer
 
 Given the persistent challenges and the complexity we've faced with the QEMU setup, reverting to using Termux Linux with a VNC server and viewer seems like a pragmatic decision. Here are my thoughts:
