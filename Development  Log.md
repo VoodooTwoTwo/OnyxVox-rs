@@ -1,4 +1,72 @@
+### Development Log: Arch Linux and RustDesk Integration
 
+**Date and Time**:  
+- **2024-07-31**, **7:45 PM PST**
+
+**Developers Involved**:  
+- Odin Nash  
+- Ada (AI Assistant)
+
+**Session Overview**:  
+- The primary goal was to streamline the installation and usability of Arch Linux on an Android tablet, and integrate RustDesk for remote desktop access. Several challenges were faced, leading to the decision to start over and reassess the approach.
+
+**Key Events**:  
+1. **Initial Setup**:  
+   - Attempted installation of Arch Linux through Termux with multiple challenges, including permission issues and package conflicts.
+   
+2. **Installation of XFCE and TigerVNC**:  
+   - Installed XFCE desktop environment and TigerVNC server but encountered repeated failures to start the VNC server properly.
+
+3. **Decision to Reassess**:  
+   - After multiple unsuccessful attempts and troubleshooting, it was decided to reassess the approach to ensure a more stable and user-friendly setup.
+
+**Challenges and Troubleshooting**:  
+1. **Permission Denied Errors**:  
+   - Encountered frequent permission errors during file operations and package installations.
+   
+2. **VNC Server Issues**:  
+   - Consistent failures to start the VNC server, potentially due to missing dependencies or configuration issues.
+
+3. **Locale and Package Conflicts**:  
+   - Issues with locale settings and conflicts in package installations hindered progress.
+
+**Decisions Made**:  
+1. **Starting Over**:  
+   - Decided to uninstall the current setup and start fresh to avoid residual configuration issues and conflicts.
+   
+2. **Using RustDesk**:  
+   - Opted to integrate RustDesk for remote desktop access, leveraging its lightweight and efficient design.
+   
+3. **Simplifying Setup**:  
+   - Agreed to start with a bare minimum Arch Linux installation and carefully manage package installations to avoid unnecessary dependencies.
+
+**Reasons for Starting Over**:  
+1. **Complexity and Instability**:  
+   - The current setup had become too complex and unstable, with persistent issues affecting usability.
+   
+2. **Fresh Approach**:  
+   - A fresh start allows for a more controlled and systematic installation process, ensuring that only necessary packages are installed and configured correctly.
+   
+3. **Efficiency and Usability**:  
+   - Aiming for a streamlined, efficient setup with RustDesk providing an easy-to-use remote desktop solution, reducing the need for complex VNC configurations.
+
+**Next Steps**:  
+1. **Backup SSH Keys**:  
+   - Ensure that SSH keys are safely backed up to a secure location before uninstalling Termux.
+   
+2. **Uninstall and Reinstall Termux**:  
+   - Uninstall the current Termux setup and reinstall it to ensure a clean slate for the new installation process.
+   
+3. **Install Bare Minimum Arch Linux**:  
+   - Proceed with the installation of a minimal Arch Linux setup, carefully selecting and configuring necessary packages.
+   
+4. **Integrate RustDesk**:  
+   - Install and configure RustDesk for remote desktop access, ensuring seamless integration with the new setup.
+   
+5. **Set Up and Test Environment**:  
+   - Thoroughly test the new environment to ensure stability and usability, making adjustments as needed.
+
+This approach aims to resolve the issues faced previously and establish a stable and efficient Arch Linux setup on the tablet, enhanced with RustDesk for remote access.
 
 ### Development Log
 **Date:** July 22-23,2024
