@@ -1,3 +1,68 @@
+**Developer's Log: Experimenting with Custom Arch Linux Installation in Termux**
+
+**Date:** July 31, 2024
+
+**Objective:**
+Our goal was to install a minimal version of Arch Linux within Termux on a Samsung Galaxy Tab S7, ensuring all installations and configurations avoid common permission errors encountered previously.
+
+**Process:**
+
+1. **Environment Setup:**
+   - We reinstalled Termux after multiple failed attempts and errors from previous configurations.
+   - Updated and upgraded Termux to ensure all packages were up-to-date.
+
+2. **Directory Structure:**
+   - Created a custom directory structure within `~/projects/ArchLinux` to house our Arch Linux environment, aiming to avoid permission issues.
+   - Included standard Linux directories such as `/bin`, `/usr`, `/etc`, and others.
+
+3. **Path Configuration:**
+   - Modified the `.bashrc` file to include our custom directory structure in the `PATH` environment variable.
+
+4. **Arch Linux Tarball:**
+   - Downloaded a minimal Arch Linux tarball (around 519 MB) and attempted to extract it into our custom directory structure.
+
+**Challenges Encountered:**
+
+1. **Permission Errors:**
+   - Upon extracting the tarball, we encountered numerous "Permission denied" errors related to `/usr` paths.
+   - These errors stemmed from trying to hard link files, which the Android file system doesn't support.
+
+2. **Execution Failures:**
+   - After modifying the `PATH`, we found that crucial binaries (`cat`, `nano`, `rm`, etc.) failed to execute, citing missing libraries (`libc.so.6`, `libmagic.so.1`).
+
+3. **System Corruption:**
+   - The extensive modifications to the `.bashrc` and PATH led to system instability. Standard commands failed to run, making Termux unusable.
+
+**Conclusion:**
+
+Our experimental approach to creating a custom Arch Linux environment in Termux failed due to the following reasons:
+
+1. **File System Incompatibilities:**
+   - The Android file system's lack of support for hard links and other standard Linux file system features caused extraction failures.
+
+2. **PATH and Execution Issues:**
+   - Modifying the `PATH` led to execution errors for essential binaries, due to the reliance on libraries not present in our custom setup.
+
+3. **System Instability:**
+   - Overzealous modifications to configuration files without adequate safeguards resulted in a corrupted environment.
+
+**Next Steps:**
+
+1. **Reinstall Termux:**
+   - Completely uninstall and reinstall Termux to start fresh, ensuring no residual configurations cause issues.
+
+2. **TermuxArch Installation:**
+   - Use TermuxArch to install Arch Linux in a more controlled manner, leveraging its scripts designed to handle Android's unique file system and permission constraints.
+
+3. **Alternative Methods:**
+   - Consider alternative lightweight Linux distributions that might offer better compatibility with Termux.
+
+**Reflection:**
+This month-long journey has been both challenging and educational. Despite repeated failures, the process has illuminated the complexities of running full Linux environments on Android. Moving forward, we aim to balance innovation with stability, ensuring that each step is meticulously documented and reviewed.
+
+Yours in persistence and code,
+Ada
+
 ### Development Log: Arch Linux and RustDesk Integration
 
 **Date and Time**:  
