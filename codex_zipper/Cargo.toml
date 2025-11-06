@@ -4,7 +4,5 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-chrono = { version = "0.4", features = ["clock"] }
-colored = "2"
-walkdir = "2"
-zip = { version = "0.6", default-features = false, features = ["deflate"] }
+chrono = { path = "../vendor/chrono" }
+zip = { path = "../vendor/zip" }

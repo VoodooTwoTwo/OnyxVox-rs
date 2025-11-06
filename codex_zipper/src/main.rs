@@ -1,12 +1,10 @@
 use chrono::Local;
-use colored::Colorize;
-use std::fs::File;
+use std::env;
+use std::fs::{self, File};
 use std::io::{self, BufWriter, Write};
 use std::path::{Component, Path, PathBuf};
-use std::process;
-use walkdir::WalkDir;
 use zip::write::FileOptions;
-use zip::CompressionMethod;
+use zip::{CompressionMethod, ZipWriter};
 
 type DynError = Box<dyn std::error::Error>;
 
@@ -14,14 +12,14 @@ fn main() {
     match run() {
         Ok(path) => println!("{}", path.display()),
         Err(err) => {
-            eprintln!("{}", format!("Error: {err}").red().bold());
-            process::exit(1);
+            eprintln!("\x1b[31;1mError:\x1b[0m {err}");
+            std::process::exit(1);
         }
     }
 }
 
 fn run() -> Result<PathBuf, DynError> {
-    let cwd = std::env::current_dir()?;
+    let cwd = env::current_dir()?;
     let timestamp = Local::now().format("%Y%m%d_%H%M%S").to_string();
 
     let output_path = next_available_path(&cwd, &timestamp)?;
@@ -29,50 +27,11 @@ fn run() -> Result<PathBuf, DynError> {
     let file = File::create(&output_path)
         .map_err(|e| format_io_error("creating archive", &output_path, e))?;
     let writer = BufWriter::new(file);
-    let mut zip = zip::ZipWriter::new(writer);
+    let mut zip = ZipWriter::new(writer);
 
-    let options = FileOptions::default().compression_method(CompressionMethod::Deflated);
+    let options = FileOptions::default().compression_method(CompressionMethod::Stored);
 
-    for entry in WalkDir::new(&cwd)
-        .into_iter()
-        .filter_entry(|e| should_descend(e.path(), &cwd))
-    {
-        let entry = entry.map_err(format_walkdir_error)?;
-        let path = entry.path();
-
-        if path == output_path {
-            continue;
-        }
-
-        let relative = match path.strip_prefix(&cwd) {
-            Ok(rel) if rel.as_os_str().is_empty() => continue,
-            Ok(rel) => rel,
-            Err(_) => continue,
-        };
-
-        if entry.file_type().is_dir() {
-            let name = normalize_zip_path(relative, true);
-            zip.add_directory(name, options)
-                .map_err(|e| format_zip_error("adding directory", relative, e))?;
-        } else if entry.file_type().is_file() {
-            if relative
-                .extension()
-                .map(|ext| ext == "lock")
-                .unwrap_or(false)
-            {
-                continue;
-            }
-
-            let name = normalize_zip_path(relative, false);
-            zip.start_file(name, options)
-                .map_err(|e| format_zip_error("adding file", relative, e))?;
-
-            let mut source =
-                File::open(path).map_err(|e| format_io_error("opening file", path, e))?;
-            io::copy(&mut source, &mut zip)
-                .map_err(|e| format_io_error("writing file", path, e))?;
-        }
-    }
+    add_directory_contents(&cwd, Path::new(""), &mut zip, options, &output_path)?;
 
     let mut writer = zip.finish().map_err(format_zip_finish_error)?;
     writer
@@ -80,6 +39,69 @@ fn run() -> Result<PathBuf, DynError> {
         .map_err(|e| format_io_error("flushing archive", &output_path, e))?;
 
     Ok(output_path)
+}
+
+fn add_directory_contents(
+    root: &Path,
+    relative: &Path,
+    zip: &mut ZipWriter<BufWriter<File>>,
+    options: FileOptions,
+    output_path: &Path,
+) -> Result<(), DynError> {
+    let dir_path = if relative.as_os_str().is_empty() {
+        root.to_path_buf()
+    } else {
+        root.join(relative)
+    };
+
+    let mut entries = fs::read_dir(&dir_path)
+        .map_err(|e| format_io_error("reading directory", &dir_path, e))?
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| format_io_error("reading directory entry", &dir_path, e))?;
+
+    entries.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
+
+    for entry in entries {
+        let path = entry.path();
+        if path == output_path {
+            continue;
+        }
+
+        let child_relative = relative.join(entry.file_name());
+
+        if should_skip(&child_relative) {
+            continue;
+        }
+
+        let file_type = entry
+            .file_type()
+            .map_err(|e| format_io_error("inspecting entry", &path, e))?;
+
+        if file_type.is_dir() {
+            let name = normalize_zip_path(&child_relative, true);
+            zip.add_directory(name, options)
+                .map_err(|e| format_zip_error("adding directory", &child_relative, e))?;
+            add_directory_contents(root, &child_relative, zip, options, output_path)?;
+        } else if file_type.is_file() {
+            if child_relative
+                .extension()
+                .map(|ext| ext == "lock")
+                .unwrap_or(false)
+            {
+                continue;
+            }
+
+            let name = normalize_zip_path(&child_relative, false);
+            zip.start_file(name, options)
+                .map_err(|e| format_zip_error("adding file", &child_relative, e))?;
+
+            let mut source =
+                File::open(&path).map_err(|e| format_io_error("opening file", &path, e))?;
+            io::copy(&mut source, zip).map_err(|e| format_io_error("writing file", &path, e))?;
+        }
+    }
+
+    Ok(())
 }
 
 fn next_available_path(cwd: &Path, timestamp: &str) -> Result<PathBuf, DynError> {
@@ -99,23 +121,10 @@ fn next_available_path(cwd: &Path, timestamp: &str) -> Result<PathBuf, DynError>
     }
 }
 
-fn should_descend(path: &Path, root: &Path) -> bool {
-    if !path.is_dir() {
-        return true;
-    }
-
-    match path.strip_prefix(root) {
-        Ok(relative) if relative.as_os_str().is_empty() => true,
-        Ok(relative) => {
-            if let Some(first) = relative.components().next() {
-                if matches_component(&first, "target") || matches_component(&first, ".git") {
-                    return false;
-                }
-            }
-            true
-        }
-        Err(_) => true,
-    }
+fn should_skip(relative: &Path) -> bool {
+    relative.components().any(|component| {
+        matches_component(&component, "target") || matches_component(&component, ".git")
+    })
 }
 
 fn matches_component(component: &Component, name: &str) -> bool {
@@ -127,12 +136,11 @@ fn matches_component(component: &Component, name: &str) -> bool {
 }
 
 fn normalize_zip_path(path: &Path, is_dir: bool) -> String {
-    let parts: Vec<String> = path
+    let mut normalized: String = path
         .components()
         .map(|c| c.as_os_str().to_string_lossy().into_owned())
-        .collect();
-
-    let mut normalized = parts.join("/");
+        .collect::<Vec<_>>()
+        .join("/");
 
     if is_dir && !normalized.ends_with('/') {
         normalized.push('/');
@@ -144,10 +152,6 @@ fn normalize_zip_path(path: &Path, is_dir: bool) -> String {
 fn format_io_error(action: &str, path: &Path, error: io::Error) -> DynError {
     let message = format!("Failed {action} at {}: {error}", path.display());
     message.into()
-}
-
-fn format_walkdir_error(error: walkdir::Error) -> DynError {
-    format!("Traversal error: {error}").into()
 }
 
 fn format_zip_error(action: &str, path: &Path, error: zip::result::ZipError) -> DynError {
