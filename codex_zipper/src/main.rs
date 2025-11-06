@@ -9,13 +9,62 @@ use zip::{CompressionMethod, ZipWriter};
 type DynError = Box<dyn std::error::Error>;
 
 fn main() {
+    let config = match Config::from_env() {
+        Ok(cfg) => cfg,
+        Err(err) => {
+            eprintln!("\x1b[31;1mError:\x1b[0m {err}");
+            std::process::exit(1);
+        }
+    };
+
     match run() {
-        Ok(path) => println!("{}", path.display()),
+        Ok(path) => {
+            println!("{}", path.display());
+            if config.emit_base64 {
+                if let Err(err) = emit_base64(&path) {
+                    eprintln!("\x1b[31;1mError:\x1b[0m {err}");
+                    std::process::exit(1);
+                }
+            }
+        }
         Err(err) => {
             eprintln!("\x1b[31;1mError:\x1b[0m {err}");
             std::process::exit(1);
         }
     }
+}
+
+#[derive(Default)]
+struct Config {
+    emit_base64: bool,
+}
+
+impl Config {
+    fn from_env() -> Result<Self, DynError> {
+        let mut emit_base64 = false;
+        for arg in env::args().skip(1) {
+            match arg.as_str() {
+                "--emit-base64" => emit_base64 = true,
+                "-h" | "--help" => {
+                    print_help();
+                    std::process::exit(0);
+                }
+                _ => {
+                    return Err(format!("Unrecognized argument: {arg}").into());
+                }
+            }
+        }
+
+        Ok(Self { emit_base64 })
+    }
+}
+
+fn print_help() {
+    println!(
+        "Usage: codex_zipper [--emit-base64]\n\n\
+         Creates workspace_<timestamp>.zip in the current directory.\n\
+         Pass --emit-base64 to additionally stream the archive as base64 to stdout."
+    );
 }
 
 fn run() -> Result<PathBuf, DynError> {
@@ -39,6 +88,54 @@ fn run() -> Result<PathBuf, DynError> {
         .map_err(|e| format_io_error("flushing archive", &output_path, e))?;
 
     Ok(output_path)
+}
+
+fn emit_base64(path: &Path) -> Result<(), DynError> {
+    eprintln!(
+        "Streaming base64 contents for {} to stdout...",
+        path.display()
+    );
+
+    let data = fs::read(path).map_err(|e| format_io_error("reading archive", path, e))?;
+    let encoded = encode_base64(&data);
+    for line in encoded.as_bytes().chunks(76) {
+        let line_str = std::str::from_utf8(line).expect("base64 chunk is valid UTF-8");
+        println!("{line_str}");
+    }
+    Ok(())
+}
+
+fn encode_base64(data: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+    let mut output = String::with_capacity(((data.len() + 2) / 3) * 4);
+    for chunk in data.chunks(3) {
+        let b0 = chunk[0];
+        let b1 = *chunk.get(1).unwrap_or(&0);
+        let b2 = *chunk.get(2).unwrap_or(&0);
+
+        let n0 = b0 >> 2;
+        let n1 = ((b0 & 0b0000_0011) << 4) | (b1 >> 4);
+        let n2 = ((b1 & 0b0000_1111) << 2) | (b2 >> 6);
+        let n3 = b2 & 0b0011_1111;
+
+        output.push(TABLE[n0 as usize] as char);
+        output.push(TABLE[n1 as usize] as char);
+
+        if chunk.len() > 1 {
+            output.push(TABLE[n2 as usize] as char);
+        } else {
+            output.push('=');
+        }
+
+        if chunk.len() > 2 {
+            output.push(TABLE[n3 as usize] as char);
+        } else {
+            output.push('=');
+        }
+    }
+
+    output
 }
 
 fn add_directory_contents(
