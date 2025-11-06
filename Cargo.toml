@@ -1,0 +1,6 @@
+[workspace]
+members = [
+    "voice_pipeline",
+    "codex_zipper"
+]
+resolver = "2"

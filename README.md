@@ -15,3 +15,6 @@ This project aims to install and run Arch Linux on a Samsung S7 FE tablet. The p
 - Successfully install Arch Linux on the Samsung S7 FE tablet.
 - Ensure a stable and functional Arch Linux environment.
 - Maintain a detailed log of the installation process for reference.
+- Provide supporting tooling for on-device experiences, including the new
+  `voice_pipeline` Rust crate that demonstrates a modular voice processing
+  stack powered by ONNX Runtime and Android's NNAPI.
